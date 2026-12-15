@@ -10,7 +10,7 @@ assert.ok(fs.readFileSync(path.join(resources, 'app.asar', 'electron', 'main.cjs
 const ptyDirectory = path.join(resources, 'app.asar.unpacked', 'node_modules', 'node-pty');
 const helper = path.join(ptyDirectory, 'prebuilds', `darwin-${expectedArch}`, 'spawn-helper');
 fs.accessSync(helper, fs.constants.X_OK);
-const pty = require(ptyDirectory);
+const pty = require(path.join(resources, 'app.asar', 'node_modules', 'node-pty'));
 let output = '';
 const terminal = pty.spawn('/bin/zsh', ['-f', '-c', 'printf relay-mac-terminal-ok'], {
   name: 'xterm-256color', cols: 80, rows: 24, cwd: process.env.HOME, env: process.env,
