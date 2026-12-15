@@ -1,0 +1,65 @@
+name: Build Mac downloads
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/mac-release]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mac-installers:
+    name: macOS ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Check desktop sources
+        run: npm run build -w desktop-app
+      - name: Ensure native terminal helper is executable
+        run: chmod +x node_modules/node-pty/prebuilds/darwin-${{ matrix.arch }}/spawn-helper
+      - name: Build development DMG
+        working-directory: desktop-app
+        run: npx electron-builder --mac dmg --${{ matrix.arch }} --publish never -c.mac.identity=-
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Verify DMG, signature and packaged terminal
+        env:
+          EXPECTED_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          DMG="$(find desktop-app/release -maxdepth 1 -name "Relay-*-mac-${EXPECTED_ARCH}.dmg" -print -quit)"
+          test -n "$DMG"
+          hdiutil verify "$DMG"
+          MOUNT="$RUNNER_TEMP/relay-dmg-${EXPECTED_ARCH}"
+          mkdir -p "$MOUNT"
+          hdiutil attach -readonly -nobrowse -mountpoint "$MOUNT" "$DMG"
+          trap 'hdiutil detach "$MOUNT"' EXIT
+          codesign --verify --deep --strict "$MOUNT/Relay.app"
+          ELECTRON_RUN_AS_NODE=1 "$MOUNT/Relay.app/Contents/MacOS/Relay" scripts/mac-package-smoke.cjs "$MOUNT/Relay.app" "$EXPECTED_ARCH"
+          shasum -a 256 "$DMG" > "$DMG.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Relay-mac-${{ matrix.arch }}
+          path: |
+            desktop-app/release/*-mac-${{ matrix.arch }}.dmg
+            desktop-app/release/*-mac-${{ matrix.arch }}.dmg.sha256
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,38 @@
+{
+  "version": "0.1.0",
+  "date": "2026-12-15T13:13:43.629Z",
+  "artifacts": [
+    {
+      "os": "windows",
+      "arch": "arm64",
+      "format": "exe",
+      "url": "/downloads/Relay-0.1.0-win-arm64.exe",
+      "sha256": "f24416db5be194b78cfd6cbb6297b89eafe619d339eab5009e6cdc57a8b6cf0d",
+      "bytes": 143820545
+    },
+    {
+      "os": "windows",
+      "arch": "arm64",
+      "format": "msi",
+      "url": "/downloads/Relay-0.1.0-win-arm64.msi",
+      "sha256": "08c4bc66196a26b361af1d3f7c61d657910d9610e7ccada16beba0c67bad8bd9",
+      "bytes": 147849754
+    },
+    {
+      "os": "windows",
+      "arch": "x64",
+      "format": "exe",
+      "url": "/downloads/Relay-0.1.0-win-x64.exe",
+      "sha256": "f58e4166d59d9c18d5a220ca1918e78e03f1bb22350a496f51bfef785ff93a2d",
+      "bytes": 149774819
+    },
+    {
+      "os": "windows",
+      "arch": "x64",
+      "format": "msi",
+      "url": "/downloads/Relay-0.1.0-win-x64.msi",
+      "sha256": "fac4697938ee4c0c72f64f9399b047cad7be7161271206009f65a6410bf84a49",
+      "bytes": 153317914
+    }
+  ]
+}

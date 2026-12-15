@@ -1,0 +1,14 @@
+{
+  "name": "@relay/server",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node server.cjs",
+    "start": "node server.cjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.2",
+    "y-websocket": "^2.1.0",
+    "yjs": "^13.6.27"
+  }
+}
