@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: relay-multiplayer
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: codex/online-multiplayer
+    buildCommand: npm ci --omit=dev --ignore-scripts --workspace=multiplayer-signaling-server
+    startCommand: node multiplayer-signaling-server/server.cjs
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.22.0
+      - key: HOST
+        value: 0.0.0.0
+      - key: ALLOWED_ORIGINS
+        value: 'null,http://127.0.0.1:5174'
