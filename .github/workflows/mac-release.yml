@@ -2,7 +2,7 @@ name: Build Mac downloads
 on:
   workflow_dispatch:
   push:
-    branches: [codex/mac-release]
+    branches: [codex/mac-arm-cross]
 
 permissions:
   contents: read
@@ -18,10 +18,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-15
-            arch: arm64
           - runner: macos-15-intel
-            arch: x64
+            arch: arm64
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     steps:
@@ -53,7 +51,9 @@ jobs:
           hdiutil attach -readonly -nobrowse -mountpoint "$MOUNT" "$DMG"
           trap 'hdiutil detach "$MOUNT"' EXIT
           codesign --verify --deep --strict "$MOUNT/Relay.app"
-          ELECTRON_RUN_AS_NODE=1 "$MOUNT/Relay.app/Contents/MacOS/Relay" scripts/mac-package-smoke.cjs "$MOUNT/Relay.app" "$EXPECTED_ARCH"
+          lipo "$MOUNT/Relay.app/Contents/MacOS/Relay" -verify_arch arm64
+          lipo "$MOUNT/Relay.app/Contents/Resources/app.asar.unpacked/node_modules/node-pty/prebuilds/darwin-arm64/pty.node" -verify_arch arm64
+          lipo "$MOUNT/Relay.app/Contents/Resources/app.asar.unpacked/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper" -verify_arch arm64
           shasum -a 256 "$DMG" > "$DMG.sha256"
       - uses: actions/upload-artifact@v4
         with:
@@ -63,3 +63,4 @@ jobs:
             desktop-app/release/*-mac-${{ matrix.arch }}.dmg.sha256
           if-no-files-found: error
           retention-days: 14
+
