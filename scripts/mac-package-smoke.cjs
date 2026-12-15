@@ -5,7 +5,8 @@ const [bundle, expectedArch] = process.argv.slice(2);
 assert.equal(process.platform, 'darwin', 'Run this check on macOS');
 assert.equal(process.arch, expectedArch, 'The installer must match the runner architecture');
 const resources = path.join(bundle, 'Contents', 'Resources');
-assert.ok(fs.statSync(path.join(resources, 'app.asar')).size > 0, 'Missing app source');
+assert.ok(require('original-fs').statSync(path.join(resources, 'app.asar')).size > 0, 'Missing app archive');
+assert.ok(fs.readFileSync(path.join(resources, 'app.asar', 'electron', 'main.cjs'), 'utf8').includes('BrowserWindow'), 'Missing app source');
 const ptyDirectory = path.join(resources, 'app.asar.unpacked', 'node_modules', 'node-pty');
 const helper = path.join(ptyDirectory, 'prebuilds', `darwin-${expectedArch}`, 'spawn-helper');
 fs.accessSync(helper, fs.constants.X_OK);
@@ -26,3 +27,4 @@ terminal.onExit(({exitCode}) => {
   assert.match(output, /relay-mac-terminal-ok/);
   console.log(`Verified packaged ${expectedArch} Electron and zsh terminal.`);
 });
+
